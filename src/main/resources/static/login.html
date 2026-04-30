@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - CarbonTracker</title>
+    <style>
+        body { font-family: Arial; background-color: #f2f2f2; }
+        .container { max-width: 400px; margin: 50px auto; background: white; padding: 20px; border-radius: 10px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; }
+        button { width: 100%; padding: 10px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Connexion</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Mot de passe">
+    <button onclick="login()">Se connecter</button>
+</div>
+
+<script>
+    async function login() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        if (!email || !password) {
+            alert("Veuillez remplir tous les champs !");
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ emailContact: email, password: password })
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                localStorage.setItem('jwt', data.token); // Stocker JWT
+                alert("Connexion réussie !");
+                window.location.href = "dashboard.html"; // Redirection vers dashboard
+            } else {
+                const err = await res.text();
+                alert("Erreur login: " + err);
+            }
+        } catch (err) {
+            alert("Erreur serveur: " + err);
+        }
+    }
+</script>
+</body>
+</html>
